@@ -33,7 +33,8 @@ jobs:
       - name: Ручная проверка через check_mine
         shell: bash
         run: |
-          exe=$(ls build/check_mine build/Debug/check_mine.exe 2>/dev/null | head -1)
+          exe=build/check_mine
+          [ -f "$exe" ] || exe=build/Debug/check_mine.exe
           printf '%s\n' '{"mode":1,"price":500,"variable_cost":300,"fixed_costs":1500000,"volume":10000}' \
                         '{"mode":1,"price":500,"variable_cost":500,"fixed_costs":0,"volume":1}' \
                         '{"mode":1,' exit | "$exe" | tee out.txt
