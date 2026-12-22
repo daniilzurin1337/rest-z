@@ -36,3 +36,15 @@ else()
         target_link_libraries(rest_server PRIVATE SQLite::SQLite3)
     endif()
 endif()
+
+# ----------------------------------------------------------------------------
+# Модульные тесты индивидуального модуля variant_mine.hpp (без запуска сервера)
+# ----------------------------------------------------------------------------
+add_executable(test_variant_mine tests/test_variant_mine.cpp)
+target_include_directories(test_variant_mine PRIVATE ${CMAKE_SOURCE_DIR})
+if(MSVC)
+    target_compile_options(test_variant_mine PRIVATE /utf-8)
+endif()
+
+enable_testing()
+add_test(NAME variant_mine_unit COMMAND test_variant_mine)
