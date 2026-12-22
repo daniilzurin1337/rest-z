@@ -270,7 +270,7 @@ Remove-Item data\rest.db
 ### Visual Studio (Windows)
 
 1. «Клонировать репозиторий» → `https://github.com/daniilzurin1337/rest-z`. Visual Studio сама откроет проект CMake.
-2. «Сборка» → «Собрать все». В окне вывода видно «Итого: 51, пройдено: 51».
+2. «Сборка» → «Собрать все». В окне вывода видно `Total: 51, passed: 51, failed: 0`.
 3. Выбрать элемент запуска `rest_server.exe` и запустить; открыть `frontend/index.html` в браузере.
 4. Или выбрать `check_mine.exe` и проверять модуль вводом JSON.
 
