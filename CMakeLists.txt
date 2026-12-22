@@ -46,5 +46,20 @@ if(MSVC)
     target_compile_options(test_variant_mine PRIVATE /utf-8)
 endif()
 
+# Тесты запускаются сразу после сборки: если хоть одна проверка не прошла,
+# сборка завершается ошибкой и это видно в окне вывода Visual Studio.
+add_custom_command(TARGET test_variant_mine POST_BUILD
+    COMMAND $<TARGET_FILE:test_variant_mine>
+    COMMENT "Запуск модульных тестов variant_mine..."
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+)
+
+# Консоль для ручной проверки модуля: вводите любой JSON и смотрите ответ.
+add_executable(check_mine tests/check_mine.cpp)
+target_include_directories(check_mine PRIVATE ${CMAKE_SOURCE_DIR})
+if(MSVC)
+    target_compile_options(check_mine PRIVATE /utf-8)
+endif()
+
 enable_testing()
 add_test(NAME variant_mine_unit COMMAND test_variant_mine)

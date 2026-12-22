@@ -118,6 +118,14 @@ int main() {
           "ERROR: alternative must differ from the current cost structure");
     check("T47 вложенность JSON > 16", std::string(40, '[') + std::string(40, ']'), "ERROR: invalid JSON: JSON is nested too deeply");
     check("T48 число 1e400", req(1, "", "1e400"), "ERROR: invalid JSON: number is out of range");
+    check("T49 управляющий символ в имени поля", req(1, "\"a\\bb\":1"), "ERROR: unknown field 'a?b'");
+    check("T50 имя поля длиннее 40 байт", req(1, "\"" + std::string(100, 'x') + "\":1"),
+          "ERROR: unknown field '" + std::string(40, 'x') + "...'");
+    {
+        std::string many = "{";
+        for (int i = 0; i < 100; ++i) many += (i ? ",\"k" : "\"k") + std::to_string(i) + "\":1";
+        check("T51 объект из 100 полей", many + "}", "ERROR: invalid JSON: too many fields in object");
+    }
 
     std::cout << "\nИтого: " << g_total << ", пройдено: " << (g_total - g_failed)
               << ", не пройдено: " << g_failed << "\n";
