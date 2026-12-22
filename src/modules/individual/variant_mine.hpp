@@ -46,6 +46,24 @@ namespace TaskVariant {
     const int       MAX_RANGE      = 100;             // край таблицы, %
     const int       MAX_ROWS       = 41;              // строк в таблице
     const int       MAX_DEPTH      = 16;              // вложенность JSON
+    const size_t    MAX_ITEMS      = 64;              // полей объекта / элементов массива
+
+    // Имя поля для текста ошибки: управляющие символы заменяются на '?',
+    // длина ограничена 40 байтами (без разрыва символа UTF-8). Иначе запрос
+    // с полем "\b" или с именем в мегабайт вернулся бы в ответе как есть.
+    inline std::string safeName(const std::string& s) {
+        std::string out;
+        for (char ch : s) {
+            unsigned char c = static_cast<unsigned char>(ch);
+            out += (c < 0x20 || c == 0x7f) ? '?' : ch;
+        }
+        if (out.size() > 40) {
+            size_t n = 40;
+            while (n > 0 && (static_cast<unsigned char>(out[n]) & 0xC0) == 0x80) --n;
+            out = out.substr(0, n) + "...";
+        }
+        return out;
+    }
 
     // ------------------------------------------------------------------------
     // Разбор JSON: дерево значений и рекурсивный разборщик.
@@ -124,9 +142,10 @@ namespace TaskVariant {
             while (true) {
                 spaces();
                 if (pos_ >= s_.size() || s_[pos_] != '"') return fail("field name expected");
+                if (v.fields.size() >= MAX_ITEMS) return fail("too many fields in object");
                 std::string key;
                 if (!string(key)) return false;
-                if (v.get(key)) return fail("duplicate field '" + key + "'");
+                if (v.get(key)) return fail("duplicate field '" + safeName(key) + "'");
                 spaces();
                 if (pos_ >= s_.size() || s_[pos_] != ':') return fail("':' expected");
                 ++pos_;
@@ -148,6 +167,7 @@ namespace TaskVariant {
             if (pos_ < s_.size() && s_[pos_] == ']') { ++pos_; return true; }
             while (true) {
                 spaces();
+                if (v.items.size() >= MAX_ITEMS) return fail("too many items in array");
                 JsonValue item;
                 if (!value(item, depth + 1)) return false;
                 v.items.push_back(item);
@@ -368,7 +388,7 @@ namespace TaskVariant {
         for (const auto& f : root.fields) {
             bool ok = false;
             for (const char* k : known) if (f.first == k) ok = true;
-            if (!ok) { in.error = "unknown field '" + f.first + "'"; return in; }
+            if (!ok) { in.error = "unknown field '" + safeName(f.first) + "'"; return in; }
         }
 
         long long mode = 0, volume = 0;
