@@ -1,0 +1,31 @@
+name: Сборка и тесты
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Получение кода
+        uses: actions/checkout@v4
+
+      - name: SQLite для Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Настройка CMake
+        run: cmake -S . -B build
+
+      - name: Сборка сервера и тестов
+        run: cmake --build build --config Debug
+
+      - name: Модульные тесты variant_mine
+        run: ctest --test-dir build -C Debug --output-on-failure

@@ -1,3 +1,5 @@
+[![Сборка и тесты](https://github.com/daniilzurin1337/rest-z/actions/workflows/ci.yml/badge.svg)](https://github.com/daniilzurin1337/rest-z/actions/workflows/ci.yml)
+
 # Описание проекта (REST-API C++ RBAC)
 
 Проект собирается **без внешних зависимостей** (кроме SQLite) и работает
@@ -238,3 +240,15 @@ Remove-Item data\rest.db
 Учебный проект. Сторонние библиотеки:
 - [`cpp-httplib`](https://github.com/yhirose/cpp-httplib) — MIT.
 - [`SQLite`](https://sqlite.org) — Public Domain.
+
+## Индивидуальный модуль: операционный рычаг (Журин Д. Р., УИБО-04-25)
+
+Файл `src/modules/individual/variant_mine.hpp` подключён в `task.hpp`. Эндпоинт `POST /api/v1.1/works/calc-individual` принимает JSON:
+
+```json
+{"mode": 2, "price": 500, "variable_cost": 300, "fixed_costs": 1500000, "volume": 10000, "sales_change": 10}
+```
+
+Режимы: 1 — показатели (маржинальный доход, EBIT, DOL, точка безубыточности, запас прочности); 2 — прогноз прибыли при изменении объёма продаж `sales_change`, %; 3 — таблица чувствительности (`step`, `range`); 4 — сравнение с другой структурой затрат (`alternative`) и точка безразличия.
+
+Модульные тесты: `tests/test_variant_mine.cpp` (48 проверок), запуск — `ctest --test-dir build`.
